@@ -6,7 +6,11 @@ use sysinfo::{Disks, System};
 pub struct SystemState(pub Mutex<System>);
 
 pub fn new_sampler() -> System {
+    // sysinfo needs two samples spaced by MINIMUM_CPU_UPDATE_INTERVAL, otherwise
+    // the first reading is 0%.
     let mut s = System::new();
+    s.refresh_cpu_usage();
+    std::thread::sleep(sysinfo::MINIMUM_CPU_UPDATE_INTERVAL);
     s.refresh_cpu_usage();
     s
 }
@@ -33,11 +37,12 @@ pub fn system_stats(state: tauri::State<SystemState>) -> Result<SystemStats, Str
     sys.refresh_memory();
     sys.refresh_processes(sysinfo::ProcessesToUpdate::All, false);
 
-    // Count each physical volume once (APFS exposes many mount points of one container).
+    // On macOS "/" is the read-only sealed system snapshot; user data lives on
+    // /System/Volumes/Data (same APFS container). Prefer it, then "/", then largest.
     let disks = Disks::new_with_refreshed_list();
-    let root = disks
-        .iter()
-        .find(|d| d.mount_point() == std::path::Path::new("/"))
+    let at = |p: &str| disks.iter().find(|d| d.mount_point() == std::path::Path::new(p));
+    let root = at("/System/Volumes/Data")
+        .or_else(|| at("/"))
         .or_else(|| disks.iter().max_by_key(|d| d.total_space()));
     let (disk_total, disk_used) = root
         .map(|d| (d.total_space(), d.total_space().saturating_sub(d.available_space())))

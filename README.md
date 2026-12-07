@@ -16,7 +16,15 @@ xcode-select --install
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 ```
 
-Node.js 20+ (e.g. `brew install node`).
+Node.js 20+ (e.g. `brew install node`). **macOS 13 Ventura or later** is required (the UI uses WebKit 16.4+ CSS features).
+
+Or run the guided check, which verifies and installs prerequisites, builds, tests and launches:
+
+```bash
+./scripts/validate-macos.sh
+```
+
+Then work through [docs/MACOS_VALIDATION.md](docs/MACOS_VALIDATION.md). Known Mac issues are tracked in [docs/MACOS_ISSUES.md](docs/MACOS_ISSUES.md).
 
 Then, from this folder:
 
@@ -47,6 +55,15 @@ Tests:
 ```bash
 npm test && (cd src-tauri && cargo test)
 ```
+
+## Validation status
+
+| Platform | Status |
+| --- | --- |
+| Linux (CI container) | Type-check, 5 frontend tests, 2 Rust tests, production build, browser end-to-end test and a native Tauri launch all pass |
+| macOS | **Not yet validated on real hardware.** Run the script and checklist above |
+
+Data saved in dev mode and in the bundled `.app` is stored separately (different WebView origins).
 
 ## Keyboard
 

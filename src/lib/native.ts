@@ -5,6 +5,8 @@
  * must fall back to clearly labelled mock data.
  */
 export const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+/** macOS native window: the overlay title bar draws traffic lights over our top-left corner. */
+export const isMacNative = isTauri && /Mac/i.test(navigator.userAgent);
 
 async function call<T>(cmd: string, args?: Record<string, unknown>): Promise<T | null> {
   if (!isTauri) return null;

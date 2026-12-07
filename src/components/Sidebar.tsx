@@ -2,7 +2,7 @@ import { ChevronsLeft, ChevronsRight } from "lucide-react";
 import { MODULES, type ModuleId } from "../modules/registry";
 import { useSettings } from "../lib/settings";
 import { cx } from "./ui";
-import { isTauri } from "../lib/native";
+import { isMacNative, isTauri } from "../lib/native";
 
 const GROUPS = [["core", "Command"], ["tools", "Workspace"], ["system", "System"]] as const;
 
@@ -12,6 +12,7 @@ export function Sidebar({ active, onSelect }: { active: ModuleId; onSelect: (id:
   return (
     <aside className={cx("relative z-10 flex shrink-0 flex-col border-r border-white/5 bg-black/30 backdrop-blur-xl transition-all duration-300",
       compact ? "w-[76px]" : "w-[76px] lg:w-[240px]")}>
+      {isMacNative && <div data-tauri-drag-region className="h-7 shrink-0" aria-hidden />}
       <div data-tauri-drag-region className="flex h-16 items-center gap-3 px-5 pt-2">
         <div className="relative grid h-9 w-9 shrink-0 place-items-center rounded-xl accent-gradient glow-ring">
           <div className="h-3.5 w-3.5 rounded-full border-2 border-white" />
